@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com;">
+  
+  <!-- ✅ Mobile Login Optimizations -->
+  <style>
+    @media (max-width: 480px) {
+      .login-card {
+        min-height: 92dvh;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+      }
+      
+      .login-form-panel {
+        order: -1;
+      }
+      
+      body.login-page {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+  </style>
+  <title>Hostel Management - Login</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+  <div class="container page-fade">
+    <!-- Premium Brand Header + Live Date/Time -->
+    <div style="position: relative;">
+      <div class="login-brand">
+        <div class="login-logo-icon">
+          <i class="fas fa-university"></i>
+        </div>
+        <div>
+          <h2 class="login-title">Hostel OS</h2>
+          <p class="login-badge">Premium Management System</p>
+        </div>
+      </div>
+      <div class="live-datetime" id="liveDateTime">
+        <span id="liveDate"></span> | <span id="liveTime"></span>
+      </div>
+    </div>
+
+    <!-- Premium Dual-Pane Login Card -->
+    <div class="card login-card" role="main" aria-labelledby="login-title">
+      <div class="login-form-panel">
+        <header>
+          <h1 class="login-greeting" id="loginGreeting">Welcome Back 👋</h1>
+          <p class="login-subtitle">Login to continue to your dashboard</p>
+        </header>
+
+        <!-- Role Selection Tabs -->
+        <div class="role-tabs" id="roleTabs">
+          <div class="role-tab active" data-role="student">👨‍🎓 Student</div>
+          <div class="role-tab" data-role="admin">👨‍💼 Admin</div>
+          <div class="role-tab" data-role="warden">👨‍🏫 Warden</div>
+          <div class="role-tab" data-role="security">🛡️ Security</div>
+        </div>
+
+        <form id="loginForm" novalidate aria-describedby="loginStatus">
+          <div class="input-group">
+            <input type="text" id="rollNumber" placeholder=" " required aria-label="Roll Number">
+            <label for="rollNumber" id="rollLabel"><i class="fas fa-id-badge"></i> Roll Number</label>
+          </div>
+
+          <div class="input-group password-group">
+            <input type="password" id="password" placeholder=" " required aria-label="Password">
+            <label for="password"><i class="fas fa-lock"></i> Password</label>
+            <button type="button" class="password-toggle" aria-label="Toggle password visibility">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+
+          <!-- Remember Me + Forgot Password -->
+          <div class="remember-row">
+            <label class="remember-checkbox">
+              <input type="checkbox" id="rememberMe">
+              <span>Remember Me</span>
+            </label>
+            <a href="#" class="forgot-password" id="forgotPassword">
+              <i class="fas fa-question-circle"></i> Forgot Password?
+            </a>
+          </div>
+
+          <button type="submit" id="loginBtn" class="btn-login-main">
+            <i class="fas fa-sign-in-alt"></i> Login
+          </button>
+        </form>
+
+          <!-- 🔐 Biometric Login -->
+          <button type="button" class="biometric-btn" id="biometricBtn">
+            <i class="fas fa-fingerprint"></i>
+            Login with Face ID / Fingerprint
+          </button>
+
+          <!-- 🔒 Security Badge -->
+          <div class="security-badge">
+            <i class="fas fa-shield-alt"></i>
+            Secure Login | Encrypted Data
+          </div>
+        </div>
+
+        <div id="loginStatus" class="login-status hidden" role="status" aria-live="polite"></div>
+
+        <!-- Error Toast -->
+        <div id="errorToast" class="error-toast" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="toastMessage"></span>
+            <button class="close-toast" onclick="document.getElementById('errorToast').style.display='none'">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-info-panel">
+        <div class="info-box glass">
+          <h3>⚡ Why Hostel OS?</h3>
+          <ul class="feature-list">
+            <li><i class="fas fa-bolt"></i> Fast Login</li>
+            <li><i class="fas fa-map-marker-alt"></i> GPS Attendance</li>
+            <li><i class="fas fa-comments"></i> Complaints</li>
+            <li><i class="fas fa-mobile-alt"></i> Digital Outpass</li>
+          </ul>
+          <p class="info-footer">Trusted by 500+ students</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { login, onAuthChange } from './js/auth.js';
+    import { initLoginPage } from './js/utils.js';
+
+    // initMicroInteractions();
+
+    const loginForm = document.getElementById('loginForm');
+    const rollNumberInput = document.getElementById('rollNumber');
+    const passwordInput = document.getElementById('password');
+    const statusDiv = document.getElementById('loginStatus');
+    const loginBtn = document.getElementById('loginBtn');
+
+    // Initialize login page enhancements
+    initLoginPage();
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const identifier = rollNumberInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      console.log("📝 Form submitted:", identifier);
+
+      if (!identifier || !password) {
+        showAlert("Please enter roll number/email and password");
+        return;
+      }
+
+      const result = await login(identifier, password);
+
+      console.log("🔑 Login result:", result);
+
+      if (!result.success || !result.user) {
+        console.error("❌ Login failed:", result.error);
+        statusDiv.textContent = result.error || "Login failed. Check credentials.";
+        statusDiv.className = 'login-status error';
+        statusDiv.classList.remove('hidden');
+        loginBtn.disabled = false;
+        setTimeout(() => {
+          statusDiv.classList.add('hidden');
+        }, 5000);
+        return;
+      }
+
+      // ✅ DIRECT REDIRECT - No auth listener needed!
+      const user = result.user;
+      const displayName = user.name || user.rollNo || user.rollNumber || user.email.split('@')[0] || 'User';
+      
+      statusDiv.classList.remove('hidden');
+      statusDiv.innerHTML = `<i class="fas fa-check-circle"></i> Welcome <strong>${displayName}</strong>!`;
+      statusDiv.className = 'login-status success';
+      loginBtn.disabled = true;
+
+      console.log(`🚀 Direct redirect for ${user.role}:`, {
+        role: user.role,
+        dashboard: user.role === 'admin' || user.role === 'warden' ? 'admin-dashboard.html' : 'student-dashboard.html'
+      });
+
+      // Immediate role-based redirect
+      setTimeout(() => {
+        const role = user.role.toLowerCase();
+        window.location.href = (role === 'admin' || role === 'warden') ? 
+          'admin-dashboard.html' : 'student-dashboard.html';
+      }, 1500);
+    });
+
+    // Auto-check auth state on page load (cover refresh scenarios)
+    window.onAuthChange?.((user) => {
+      if (user && window.location.pathname.includes('login.html')) {
+        console.log('🔄 Auto-redirect from existing session:', user.role);
+        const role = user.role?.toLowerCase();
+        setTimeout(() => {
+          window.location.href = (role === 'admin' || role === 'warden') ? 
+            'admin-dashboard.html' : 'student-dashboard.html';
+        }, 500);
+      }
+    });
+
+    // Import showAlert for better UX (from utils)
+    window.showAlert = window.showAlert || ((msg) => alert(msg));
+  </script>
+</body>
+</html>

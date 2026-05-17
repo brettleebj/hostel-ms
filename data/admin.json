@@ -1,0 +1,16 @@
+[
+  {
+    "rollNo": "ADMIN001",
+    "name": "Hostel Admin",
+    "role": "admin",
+    "email": "admin@hostel.com",
+    "password": "admin123"
+  },
+  {
+    "rollNo": "WARDEN001", 
+    "name": "Warden Khanna",
+    "role": "warden",
+    "email": "warden@hostel.com",
+    "password": "warden123"
+  }
+]

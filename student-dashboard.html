@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Complete CSP Fix - All Firebase + Google APIs + Fonts -->
+  <meta http-equiv="Content-Security-Policy"
+  content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com;">
+  <title>Student Dashboard - Hostel Management</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+
+  <div id="loadingScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+    <div style="text-align: center;">
+      <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #007bff; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+      <p style="color: #666; margin: 0;">Loading your dashboard...</p>
+    </div>
+  </div>
+
+  <div class="dashboard-shell app">
+    <aside class="sidebar dashboard-sidebar">
+      <div class="dashboard-brand">
+        <div class="dashboard-brand-mark">
+          <i class="fas fa-building"></i>
+        </div>
+        <div>
+          <p class="dashboard-brand-label">Hostel OS</p>
+          <h2>Student Space</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="dashboard-nav">
+          <li>
+            <a href="student-dashboard.html" class="active">
+              <i class="fas fa-table-cells-large"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="attendance.html">
+              <i class="fas fa-calendar-check"></i>
+              <span>Attendance</span>
+            </a>
+          </li>
+          <li>
+            <a href="complaints.html">
+              <i class="fas fa-triangle-exclamation"></i>
+              <span>Complaints</span>
+            </a>
+          </li>
+          <li>
+            <a href="outpass.html">
+              <i class="fas fa-person-walking-arrow-right"></i>
+              <span>Outpass</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-panel">
+        <p class="sidebar-panel-label">Today</p>
+        <h3>Stay on top of your hostel routine</h3>
+        <p>Mark attendance, track requests, and keep everything in one place.</p>
+      </div>
+    </aside>
+
+    <main class="dashboard-main main">
+      <header class="dashboard-topbar topbar">
+        <div class="topbar-title-group">
+          <button class="hamburger dashboard-menu" onclick="toggleSidebar()" title="Toggle Menu" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div>
+            <p class="eyebrow">Student workspace</p>
+            <h1>Student Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="user-pill" id="userInfo">Loading...</div>
+          <button id="logoutBtn" class="btn-logout">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <section class="dashboard-hero card dashboard-hero-card">
+        <div class="dashboard-hero-copy">
+          <p class="eyebrow">Welcome</p>
+          <h2 id="studentName">Welcome to your dashboard</h2>
+          <p class="hero-copy">
+            Use the options below to mark attendance, raise complaints, and manage outpass requests.
+          </p>
+          <div class="dashboard-summary">
+            <div class="summary-pill">
+              <span class="mini-stat-label">Today</span>
+              <strong id="todayDateLabel">Syncing...</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="mini-stat-label">Roll Number</span>
+              <strong id="studentRollNo">Waiting...</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="mini-stat-label">Program</span>
+              <strong id="studentProgram">Waiting...</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="mini-stat-label">Attendance</span>
+              <strong id="todayAttendance">Checking...</strong>
+            </div>
+          </div>
+        </div>
+        <div class="student-meta-list">
+          <div>
+            <span class="mini-stat-label">Student</span>
+            <strong id="studentMetaName">Loading...</strong>
+          </div>
+          <div>
+            <span class="mini-stat-label">Status</span>
+            <strong id="dashboardStatus">Checking access...</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="cards dashboard-card-grid">
+        <article class="card action-card security-pass-card hidden" id="approvedPassCard">
+          <div class="card-icon brand">
+            <i class="fas fa-id-card"></i>
+          </div>
+          <h3>Approved Security Pass</h3>
+          <p id="approvedPassSummary">Approved outpass details will appear here.</p>
+          <div class="student-meta-list compact-meta">
+            <div>
+              <span class="mini-stat-label">Out</span>
+              <strong id="approvedPassOut">Waiting...</strong>
+            </div>
+            <div>
+              <span class="mini-stat-label">In</span>
+              <strong id="approvedPassIn">Waiting...</strong>
+            </div>
+            <div>
+              <span class="mini-stat-label">Parent Contact</span>
+              <strong id="approvedPassParent">Waiting...</strong>
+            </div>
+          </div>
+          <a href="outpass.html" class="btn btn-primary mt-3">Open Pass</a>
+        </article>
+
+        <article class="card action-card">
+          <div class="card-icon success">
+            <i class="fas fa-calendar-check"></i>
+          </div>
+          <h3>Attendance</h3>
+          <p>Mark your attendance during the allowed hostel time window.</p>
+          <div id="attendanceBadge" class="badge-success hidden">Present Today</div>
+          <a href="attendance.html" class="btn btn-primary mt-3">Open Attendance</a>
+        </article>
+
+        <article class="card action-card">
+          <div class="card-icon warning">
+            <i class="fas fa-exclamation-triangle"></i>
+          </div>
+          <h3>Complaints</h3>
+          <p>Report hostel issues and track their progress in one place.</p>
+          <a href="complaints.html" class="btn btn-primary mt-3">Open Complaints</a>
+        </article>
+
+        <article class="card action-card">
+          <div class="card-icon info">
+            <i class="fas fa-clock"></i>
+          </div>
+          <h3>Outpass</h3>
+          <p>Submit leave requests and check whether they are pending or approved.</p>
+          <a href="outpass.html" class="btn btn-primary mt-3">Open Outpass</a>
+        </article>
+      </section>
+
+      <!-- NEW: Recent Completed Outpasses Section -->
+      <section class="dashboard-section" id="recentOutpassesSection" style="display: none;">
+        <div class="section-header">
+          <h2>Recent Outpasses <span class="eyebrow" id="recentCount">(0)</span></h2>
+          <p class="section-copy">Your recently completed outpasses (entered back to campus)</p>
+        </div>
+        <div id="recentOutpassesList" class="dashboard-card-grid">
+          <!-- Dynamic content -->
+        </div>
+      </section>
+
+      <div id="alertContainer"></div>
+    </main>
+  </div>
+
+  <!-- Load modules first for global functions -->
+  <script type="module">
+    import './js/auth.js';
+    import './js/utils.js';
+    import './js/attendance.js';
+    import './js/outpass.js';
+  </script>
+  
+  <script type="text/javascript">
+    // Wait for DOM + global functions (CORS file:// fix)
+    document.addEventListener('DOMContentLoaded', function() {
+      const userInfo = document.getElementById('userInfo');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const studentName = document.getElementById('studentName');
+      const todayAttendance = document.getElementById('todayAttendance');
+      const dashboardStatus = document.getElementById('dashboardStatus');
+      const studentRollNo = document.getElementById('studentRollNo');
+      const studentProgram = document.getElementById('studentProgram');
+      const studentMetaName = document.getElementById('studentMetaName');
+      const todayDateLabel = document.getElementById('todayDateLabel');
+      const attendanceBadge = document.getElementById('attendanceBadge');
+      const approvedPassCard = document.getElementById('approvedPassCard');
+      const approvedPassSummary = document.getElementById('approvedPassSummary');
+      const approvedPassOut = document.getElementById('approvedPassOut');
+      const approvedPassIn = document.getElementById('approvedPassIn');
+      const approvedPassParent = document.getElementById('approvedPassParent');
+      let authenticatedStudent = false;
+
+      todayDateLabel.textContent = new Intl.DateTimeFormat('en-IN', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short'
+      }).format(new Date());
+
+
+      // 🚀 IMMEDIATE AUTH GUARD (before listener)
+      console.log('🔍 Immediate auth check...');
+      const cachedUser = window.getCurrentUser?.();
+      if (cachedUser?.role === 'student') {
+        console.log('✅ Cached session valid - loading immediately');
+        // Populate UI from cache
+        const displayName = cachedUser.name || cachedUser.rollNo || cachedUser.email;
+        const identifier = cachedUser.rollNo || cachedUser.rollNumber || cachedUser.email;
+        studentName.textContent = `Welcome back, ${displayName}`;
+        userInfo.innerHTML = `<i class="fas fa-id-badge"></i><span>${identifier}</span>`;
+        dashboardStatus.textContent = 'Session valid';
+        studentRollNo.textContent = identifier;
+        studentProgram.textContent = cachedUser.program || 'Hostel Student';
+        studentMetaName.textContent = `${displayName} (${identifier})`;
+        document.getElementById("loadingScreen").style.display = "none";
+        checkTodayAttendance(cachedUser.uid);
+        loadApprovedPass();
+        loadRecentCompletedOutpasses();
+      } else {
+        console.log('⏳ No cached session - waiting for Firebase...');
+        dashboardStatus.textContent = 'Connecting to Firebase...';
+      }
+
+      // Auth listener with EXTENDED retry (12s total)
+      window.onAuthChange((user) => {
+        console.log('🔐 Dashboard auth check:', user ? {email: user.email, role: user.role} : 'no user');
+        
+        let retryCount = 0;
+        const maxRetries = 24; // 12 seconds total ✅ FIXED
+        const checkAuth = async () => {
+          if (!user) {
+            console.log('🚪 No Firebase user - redirecting to login');
+            dashboardStatus.textContent = 'Not authenticated';
+            setTimeout(() => window.location.href = 'login.html', 1000);
+            return;
+          }
+          
+          if (user.role === 'student') {
+            console.log('✅ Student role confirmed');
+            document.getElementById("loadingScreen").style.display = "none";
+            authenticatedStudent = true;
+            
+            // Update UI
+            const displayName = user.name || user.rollNo || user.email;
+            const identifier = user.rollNo || user.rollNumber || user.email;
+
+            studentName.textContent = `Welcome back, ${displayName}`;
+            userInfo.innerHTML = `<i class="fas fa-id-badge"></i><span>${identifier}</span>`;
+            dashboardStatus.textContent = 'Ready ✅';
+            studentRollNo.textContent = identifier;
+            studentProgram.textContent = user.program || 'Hostel Student';
+            studentMetaName.textContent = `${displayName} (${identifier})`;
+            checkTodayAttendance(user.uid);
+            loadApprovedPass();
+            loadRecentCompletedOutpasses();
+            return;
+          }
+          
+          // Extended retry for Firestore sync
+          if (retryCount < maxRetries && (!user.role || user.role !== 'student')) {
+            retryCount++;
+            console.log(`⏳ Retry ${retryCount}/${maxRetries} - role:`, user.role || 'missing');
+            dashboardStatus.textContent = `Syncing profile... ${retryCount}/${maxRetries}`;
+            setTimeout(checkAuth, 500);
+            return;
+          }
+          
+          // Graceful final failure
+          console.error('❌ Auth failed after 12s:', {user, role: user?.role});
+          dashboardStatus.textContent = 'Session expired - redirecting...';
+          setTimeout(() => window.location.href = 'login.html', 1500);
+        };
+        
+        checkAuth();
+      });
+
+      logoutBtn.addEventListener('click', window.confirmLogout);
+
+      // Check today's attendance
+      async function checkTodayAttendance(uid) {
+        const marked = await window.isAttendanceMarkedToday(uid);
+        todayAttendance.innerHTML = marked
+          ? '<span class="status-text-good">Marked</span>'
+          : '<span class="status-text-warn">Pending</span>';
+        attendanceBadge.classList.toggle('hidden', !marked);
+      }
+
+      async function loadApprovedPass() {
+        if (!window.getApprovedOutpassForCurrentUser) return;
+
+        const approvedPass = await window.getApprovedOutpassForCurrentUser();
+        if (!approvedPass) {
+          approvedPassCard.classList.add('hidden');
+          return;
+        }
+
+        approvedPassCard.classList.remove('hidden');
+        approvedPassSummary.textContent = `${approvedPass.reason} is approved. Show this pass to security before leaving.`;
+        approvedPassOut.textContent = `${approvedPass.fromDate} ${approvedPass.fromTime || ''}`.trim();
+        approvedPassIn.textContent = `${approvedPass.toDate} ${approvedPass.toTime || ''}`.trim();
+        approvedPassParent.textContent = approvedPass.parentContact || 'N/A';
+      }
+
+      // NEW: Load recent completed outpasses
+      async function loadRecentCompletedOutpasses() {
+        if (!window.getRecentCompletedOutpasses || !authenticatedStudent) return;
+
+        const recentSection = document.getElementById('recentOutpassesSection');
+        const recentList = document.getElementById('recentOutpassesList');
+        const recentCount = document.getElementById('recentCount');
+
+        try {
+          const user = window.getCurrentUser ? window.getCurrentUser() : null;
+          if (!user) return;
+
+          const recentOutpasses = await window.getRecentCompletedOutpasses(user.uid, 5);
+          
+          if (recentOutpasses.length === 0) {
+            recentSection.style.display = 'none';
+            return;
+          }
+
+          recentCount.textContent = `(${recentOutpasses.length})`;
+          recentList.innerHTML = '';
+
+          recentOutpasses.forEach((outpass) => {
+            const entryDate = window.formatDate ? window.formatDate(outpass.enteredCampusDate) : outpass.enteredCampusDate;
+            const entryTime = window.formatTime ? window.formatTime(outpass.enteredCampusTime) : outpass.enteredCampusTime;
+
+            recentList.innerHTML += `
+              <article class="card action-card">
+                <div class="flex justify-between items-center mb-3">
+                  <h4>${outpass.reason}</h4>
+                  <span class="status-badge status-approved">
+                    <i class="fas fa-check-circle"></i> COMPLETED
+                  </span>
+                </div>
+                <p><strong>Out:</strong> ${window.formatDate ? window.formatDate(outpass.fromDate) : outpass.fromDate} ${outpass.fromTime ? `at ${window.formatTime ? window.formatTime(outpass.fromTime) : outpass.fromTime}` : ''}</p>
+                <p><strong>Expected In:</strong> ${window.formatDate ? window.formatDate(outpass.toDate) : outpass.toDate}</p>
+                <p class="panel-note"><strong>Entered Campus:</strong> ${entryDate} at ${entryTime}</p>
+              </article>
+            `;
+          });
+
+          recentSection.style.display = 'block';
+        } catch (error) {
+          console.error('Error loading recent outpasses:', error);
+          recentSection.style.display = 'none';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

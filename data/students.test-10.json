@@ -1,0 +1,72 @@
+[
+  {
+    "rollNo": "230160",
+    "email": "230160@hostel.com",
+    "password": "230160",
+    "name": "SHAIK MOHAMMED UMAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "2420261-4",
+    "email": "2420261-4@hostel.com",
+    "password": "2420261-4",
+    "name": "JAFFAR MALIK BL",
+    "role": "student"
+  },
+  {
+    "rollNo": "230059",
+    "email": "230059@hostel.com",
+    "password": "230059",
+    "name": "AMBAVARAM SAI ESWAR REDDY",
+    "role": "student"
+  },
+  {
+    "rollNo": "230279",
+    "email": "230279@hostel.com",
+    "password": "230279",
+    "name": "CHAKALI PRANEETH KUMAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "230175",
+    "email": "230175@hostel.com",
+    "password": "230175",
+    "name": "SIRIVETI MAHESH TEJA",
+    "role": "student"
+  },
+  {
+    "rollNo": "230008-5",
+    "email": "230008-5@hostel.com",
+    "password": "230008-5",
+    "name": "VALLEPU VINAY KUMAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "230071",
+    "email": "230071@hostel.com",
+    "password": "230071",
+    "name": "RAMANABOINA MAHESHSWAAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "230291",
+    "email": "230291@hostel.com",
+    "password": "230291",
+    "name": "YENUMULA CHANDRA SEKHAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "230097",
+    "email": "230097@hostel.com",
+    "password": "230097",
+    "name": "POLAKI SRAVAN KUMAR",
+    "role": "student"
+  },
+  {
+    "rollNo": "230050-2",
+    "email": "230050-2@hostel.com",
+    "password": "230050-2",
+    "name": "TAMILARASAN B",
+    "role": "student"
+  }
+]

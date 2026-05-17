@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Complete CSP Fix - All Firebase + Google APIs + Fonts -->
+  <meta http-equiv="Content-Security-Policy"
+  content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com;">
+  <title>Admin Dashboard - Hostel Management</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page admin-page">
+  <div id="loadingScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+    <div style="text-align: center;">
+      <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #007bff; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+      <p style="color: #666; margin: 0;">Loading admin dashboard...</p>
+    </div>
+  </div>
+
+  <div class="dashboard-shell app">
+    <aside class="sidebar dashboard-sidebar">
+      <div class="dashboard-brand">
+        <div class="dashboard-brand-mark">
+          <i class="fas fa-shield-halved"></i>
+        </div>
+        <div>
+          <p class="dashboard-brand-label">Hostel OS</p>
+          <h2>Admin Console</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="dashboard-nav">
+          <li><a href="#dashboard" class="active"><i class="fas fa-chart-line"></i><span>Dashboard</span></a></li>
+          <li><a href="attendance.html"><i class="fas fa-calendar-check"></i><span>Attendance</span></a></li>
+          <li><a href="#complaints"><i class="fas fa-triangle-exclamation"></i><span>Complaints</span></a></li>
+          <li><a href="#outpasses"><i class="fas fa-clock"></i><span>Outpass</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-panel">
+        <p class="sidebar-panel-label">Ops center</p>
+        <h3>Monitor hostel activity in real time</h3>
+        <p>Attendance, issue resolution, and approvals are all surfaced in one control layer.</p>
+      </div>
+    </aside>
+
+    <main class="dashboard-main main-content page-fade">
+      <header class="dashboard-topbar topbar">
+        <div class="topbar-title-group">
+          <button class="hamburger dashboard-menu" onclick="toggleSidebar()" title="Toggle Menu" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div>
+            <p class="eyebrow">Operations workspace</p>
+            <h1>Admin Dashboard</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div id="userInfo" class="user-pill"></div>
+          <button id="refreshBtn" class="btn btn-secondary" data-feedback="Syncing..."><i class="fas fa-rotate-right"></i> Refresh</button>
+          <button id="logoutBtn" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </header>
+
+      <section class="card dashboard-hero-card mb-4" id="dashboard">
+        <div>
+          <p class="eyebrow">Control center</p>
+          <h2 id="adminName">Loading admin profile...</h2>
+          <p class="hero-copy">
+            Review today’s attendance, complaints, and pending outpasses from one polished system view.
+          </p>
+        </div>
+        <div class="hero-metrics">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Live sync</span>
+            <strong>Active</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Modules</span>
+            <strong>3 managed flows</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Refresh</span>
+            <strong>Manual + auto</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-quicklinks ops-kpi-strip mb-4" aria-label="Admin quick summary">
+        <article class="quick-link-card kpi-chip">
+          <span class="quick-link-icon"><i class="fas fa-user-check"></i></span>
+          <span>
+            <strong id="attendanceRate">0%</strong>
+            <small>Attendance completion today</small>
+          </span>
+        </article>
+        <article class="quick-link-card kpi-chip">
+          <span class="quick-link-icon"><i class="fas fa-list-check"></i></span>
+          <span>
+            <strong id="complaintResolutionRate">0%</strong>
+            <small>Complaint resolution rate</small>
+          </span>
+        </article>
+        <article class="quick-link-card kpi-chip">
+          <span class="quick-link-icon"><i class="fas fa-shield-check"></i></span>
+          <span>
+            <strong id="outpassApprovalRate">0%</strong>
+            <small>Outpass approval rate</small>
+          </span>
+        </article>
+      </section>
+
+      <div class="dashboard-grid premium-stats">
+        <div class="card glass stat-card fade-in">
+          <div class="card-icon info"><i class="fas fa-users"></i></div>
+          <h3>Total Students</h3>
+          <div id="totalStudents" class="stat-number">0</div>
+        </div>
+        <div class="card glass stat-card fade-in">
+          <div class="card-icon success"><i class="fas fa-calendar-check"></i></div>
+          <h3>Present Today</h3>
+          <div id="presentToday" class="stat-number">0</div>
+        </div>
+        <div class="card glass stat-card fade-in">
+          <div class="card-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+          <h3>Pending Complaints</h3>
+          <div id="pendingComplaints" class="stat-number">0</div>
+        </div>
+        <div class="card glass stat-card fade-in">
+          <div class="card-icon brand"><i class="fas fa-clock"></i></div>
+          <h3>Pending Outpasses</h3>
+          <div id="pendingOutpasses" class="stat-number">0</div>
+        </div>
+      </div>
+
+      <section class="dashboard-split ops-overview-grid mt-4 mb-4">
+        <article class="card glass overview-card fade-in">
+          <div class="dashboard-section-head">
+            <h2 class="section-title"><i class="fas fa-wave-square"></i> Operations Snapshot</h2>
+            <span id="dataModeBadge" class="status-badge status-approved">Live Data</span>
+          </div>
+          <div class="overview-list">
+            <p><span>Present today</span><strong id="presentStudents">0</strong></p>
+            <p><span>Absent today</span><strong id="absentStudents">0</strong></p>
+            <p><span>Resolved complaints</span><strong id="resolvedComplaints">0</strong></p>
+            <p><span>Approved outpasses</span><strong id="approvedOutpasses">0</strong></p>
+          </div>
+        </article>
+
+        <article class="card glass overview-card fade-in">
+          <div class="dashboard-section-head">
+            <h2 class="section-title"><i class="fas fa-bolt"></i> Admin Focus Today</h2>
+          </div>
+          <ul class="insight-list">
+            <li>Prioritize pending complaints older than one day.</li>
+            <li>Approve or reject outpass requests before evening gate close.</li>
+            <li>Review absent students and coordinate with floor wardens.</li>
+          </ul>
+          <p class="panel-note compact-meta"><strong id="lastSyncStamp">Last updated: --</strong></p>
+        </article>
+      </section>
+
+      <div class="card glass fade-in">
+        <div class="dashboard-section-head">
+          <h2 class="section-title">
+            <i class="fas fa-calendar-check"></i> Today's Attendance
+          </h2>
+          <p id="attendanceSummary" class="section-meta">Loading attendance summary...</p>
+        </div>
+        <div class="table-container glass">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Location</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+              <tr><td colspan="6" class="text-center py-4 panel-note">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        </div>
+      </div>
+
+      <!-- NEW: Attendance History Section -->
+      <div class="card mt-4">
+        <div class="dashboard-section-head">
+          <h2 class="section-title">
+            <i class="fas fa-history"></i> Attendance History 
+            <select id="historyDateFilter" class="form-select form-select-sm" style="width: auto; margin-left: 15px;">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="all">All time</option>
+            </select>
+            <button id="loadHistoryBtn" class="btn btn-secondary btn-sm ms-2"><i class="fas fa-refresh"></i> Load</button>
+          </h2>
+          <p class="section-meta">Complete attendance records across all dates. Click student name for details.</p>
+        </div>
+        <div class="table-container glass">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Total Marks</th>
+                <th>Present %</th>
+                <th>Last 7 Days</th>
+                <th>Recent Activity</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceHistoryTableBody">
+              <tr><td colspan="6" class="text-center py-4 panel-note">Select date range and click Load</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-4">
+        <div class="dashboard-section-head">
+          <h2 class="section-title" id="complaints">
+            <i class="fas fa-exclamation-triangle"></i> Complaints Management
+          </h2>
+          <p id="complaintsSummary" class="section-meta">Loading complaint summary...</p>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status & Actions</th>
+              </tr>
+            </thead>
+            <tbody id="complaintsTableBody">
+              <tr><td colspan="7" class="text-center py-4 panel-note">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-4">
+        <div class="dashboard-section-head">
+          <h2 class="section-title" id="outpasses">
+            <i class="fas fa-clock"></i> Outpass Management
+          </h2>
+          <p id="outpassesSummary" class="section-meta">Loading outpass summary...</p>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Reason</th>
+                <th>Parent Contact</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Campus Entry</th>
+                <th>Requested Date</th>
+                <th>Requested Time</th>
+                <th>Status & Actions</th>
+              </tr>
+            </thead>
+            <tbody id="outpassesTableBody">
+              <tr><td colspan="10" class="text-center py-4 panel-note">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p id="liveSyncNote" class="panel-note mt-4 text-right">
+        Live sync active
+      </p>
+
+      <div id="alertContainer"></div>
+    </main>
+  </div>
+
+  <script type="module">
+    import './js/auth.js';
+    import './js/utils.js';
+    import './js/admin-dashboard.js';
+  </script>
+
+  <script type="text/javascript">
+    // Wait for DOM + global functions (CORS file:// fix)
+    document.addEventListener('DOMContentLoaded', function() {
+      const adminNameEl = document.getElementById('adminName');
+      const userInfoEl = document.getElementById('userInfo');
+      const dashboardStatusEl = document.querySelector('.hero-metrics .mini-stat:last-child strong') || adminNameEl;
+      
+      // 🚀 IMMEDIATE AUTH GUARD (before listener)
+      console.log('🔍 Admin dashboard immediate auth check...');
+      const cachedUser = window.getCurrentUser?.();
+      if (cachedUser && (cachedUser.role === 'admin' || cachedUser.role === 'warden')) {
+        console.log('✅ Cached admin session valid - loading immediately');
+        const displayName = cachedUser.name || cachedUser.email;
+        adminNameEl.textContent = `Welcome back, ${displayName}`;
+        userInfoEl.innerHTML = `<i class="fas fa-user-shield"></i><span>${cachedUser.email}</span>`;
+        dashboardStatusEl.textContent = 'Session valid';
+        document.getElementById("loadingScreen").style.display = "none";
+        window.loadAdminDashboard();
+      } else {
+        console.log('⏳ No cached admin session - waiting for Firebase...');
+        dashboardStatusEl.textContent = 'Connecting to Firebase...';
+      }
+
+      // Auth listener with EXTENDED retry (12s total)
+      window.onAuthChange((user) => {
+        console.log('🔐 Admin dashboard auth check:', user ? {email: user.email, role: user.role} : 'no user');
+        
+        let retryCount = 0;
+        const maxRetries = 24; // 12 seconds total ✅ FIXED
+        const checkAuth = () => {
+          if (!user) {
+            console.log('🚪 No Firebase user - redirecting to login');
+            dashboardStatusEl.textContent = 'Not authenticated';
+            setTimeout(() => window.location.href = 'login.html', 1000);
+            return;
+          }
+          
+          if (user.role === 'admin' || user.role === 'warden') {
+            console.log('✅ Admin/Warden role confirmed');
+            document.getElementById("loadingScreen").style.display = "none";
+            const displayName = user.name || user.email;
+            adminNameEl.textContent = `Welcome back, ${displayName}`;
+            userInfoEl.innerHTML = `<i class="fas fa-user-shield"></i><span>${user.email}</span>`;
+            dashboardStatusEl.textContent = 'Ready ✅';
+            window.loadAdminDashboard();
+            return;
+          }
+          
+          // Extended retry for Firestore sync
+          if (retryCount < maxRetries && (!user.role || (user.role !== 'admin' && user.role !== 'warden'))) {
+            retryCount++;
+            console.log(`⏳ Admin retry ${retryCount}/${maxRetries} - role:`, user.role || 'missing');
+            dashboardStatusEl.textContent = `Syncing admin profile... ${retryCount}/${maxRetries}`;
+            setTimeout(checkAuth, 500);
+            return;
+          }
+          
+          // Graceful final failure
+          console.error('❌ Admin auth failed after 12s:', {user, role: user?.role});
+          dashboardStatusEl.textContent = 'Access denied - redirecting...';
+          setTimeout(() => window.location.href = 'login.html', 1500);
+        };
+        
+        checkAuth();
+      });
+
+      document.getElementById('logoutBtn').addEventListener('click', window.confirmLogout);
+      document.getElementById('refreshBtn').onclick = window.loadAdminDashboard;
+
+      // Global onclick handlers (already set by admin-dashboard.js)
+      // window.resolveComplaint, window.updateOutpassStatus, window.refreshDashboard
+    });
+  </script>
+</body>
+</html>

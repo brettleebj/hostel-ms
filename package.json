@@ -1,0 +1,11 @@
+{
+  "name": "hostel-management-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bulk-import:students": "node scripts/bulk-create-users.js data/students.template.json"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

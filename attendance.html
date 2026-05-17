@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Complete CSP Fix - All Firebase + Google APIs + Fonts -->
+  <meta http-equiv="Content-Security-Policy"
+  content="default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://www.googleapis.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com https://www.gstatic.com;">
+  <title>Mark Attendance - Hostel Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+  <div id="loadingScreen" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: -apple-system, BlinkMacSystemFont, sans-serif;">
+    <div style="text-align: center;">
+      <div style="width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #007bff; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+      <p style="color: #666; margin: 0;">Loading attendance...</p>
+    </div>
+  </div>
+
+  <div class="dashboard-shell app">
+    <aside class="sidebar dashboard-sidebar">
+      <div class="dashboard-brand">
+        <div class="dashboard-brand-mark">
+          <i class="fas fa-building"></i>
+        </div>
+        <div>
+          <p class="dashboard-brand-label">Hostel OS</p>
+          <h2>Student Space</h2>
+        </div>
+      </div>
+
+      <nav>
+        <ul class="dashboard-nav">
+          <li><a href="student-dashboard.html"><i class="fas fa-table-cells-large"></i><span>Dashboard</span></a></li>
+          <li><a href="attendance.html" class="active"><i class="fas fa-calendar-check"></i><span>Attendance</span></a></li>
+          <li><a href="complaints.html"><i class="fas fa-triangle-exclamation"></i><span>Complaints</span></a></li>
+          <li><a href="outpass.html"><i class="fas fa-person-walking-arrow-right"></i><span>Outpass</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-panel">
+        <p class="sidebar-panel-label">Attendance Window</p>
+        <h3>7:00 PM to 11:00 PM</h3>
+        <p>Stay within hostel range and keep location access enabled before marking attendance.</p>
+      </div>
+    </aside>
+
+    <main class="dashboard-main main">
+      <header class="dashboard-topbar topbar">
+        <div class="topbar-title-group">
+          <button class="hamburger dashboard-menu" onclick="toggleSidebar()" title="Toggle Menu" aria-label="Toggle menu">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div>
+            <p class="eyebrow">Attendance</p>
+            <h1>Mark Attendance</h1>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="user-pill" id="userInfo">Loading...</div>
+          <button id="logoutBtn" class="btn-logout">Logout</button>
+        </div>
+      </header>
+
+      <section class="dashboard-hero card dashboard-hero-card">
+        <div class="dashboard-hero-copy">
+          <p class="eyebrow">Check-in</p>
+          <h2 id="studentName">Ready for today&apos;s attendance</h2>
+          <p class="hero-copy">Use GPS verification during the hostel attendance window for a smooth daily check-in.</p>
+          <div class="dashboard-summary">
+            <div class="summary-pill">
+              <span class="mini-stat-label">Location</span>
+              <strong>Hostel Campus</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="mini-stat-label">Range</span>
+              <strong>Within 100m</strong>
+            </div>
+            <div class="summary-pill">
+              <span class="mini-stat-label">Window</span>
+              <strong>7 PM - 9 PM</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="student-meta-list">
+          <div>
+            <span class="mini-stat-label">Status</span>
+            <strong id="attendanceStatus">Checking availability...</strong>
+          </div>
+          <div>
+            <span class="mini-stat-label">GPS</span>
+            <strong id="locationInfo">Location will be checked when you mark attendance.</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="student-section-grid">
+        <article class="card page-form-card">
+          <p class="eyebrow">Action</p>
+          <h3 class="section-title">Mark now</h3>
+          <p class="section-copy">Tap the button once you are inside the hostel zone. We will validate time and location automatically.</p>
+          <button id="markAttendanceBtn" class="btn btn-primary page-primary-action">
+            <i class="fas fa-check"></i> Mark Attendance Now
+          </button>
+        </article>
+
+        <article class="card page-info-card">
+          <p class="eyebrow">Checklist</p>
+          <h3 class="section-title">Before you submit</h3>
+          <ul class="insight-list">
+            <li>Keep location permission enabled.</li>
+            <li>Stay near the hostel before marking attendance.</li>
+            <li>If already marked, the button will stay disabled.</li>
+          </ul>
+        </article>
+      </section>
+
+      <div id="alertContainer"></div>
+    </main>
+  </div>
+
+  <!-- Load modules first for global functions -->
+  <script type="module">
+    import './js/auth.js';
+    import './js/utils.js';
+    import './js/attendance.js';
+  </script>
+  
+  <script type="text/javascript">
+    // Wait for DOM + global functions (CORS file:// fix)
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('logoutBtn').addEventListener('click', window.logout);
+      
+      // Single auth listener - handles loading, redirect, AND init
+      function startAuthListener() {
+        if (typeof window.onAuthChange === 'function') {
+          window.onAuthChange((user) => {
+            document.getElementById("loadingScreen").style.display = "none";
+
+            if (!user || user.role !== 'student') {
+              window.location.href = 'login.html';
+              return;
+            }
+
+            // Update UI
+            document.getElementById('studentName').textContent = `Welcome back, ${user.name || user.rollNo || user.email}`;
+            document.getElementById('userInfo').innerHTML = `<i class="fas fa-id-badge"></i><span>${user.rollNo || user.email}</span>`;
+            
+            // Init attendance
+            if (typeof window.initAttendance === 'function') {
+              window.initAttendance();
+            }
+          });
+        } else {
+          // Fallback poll for module load (rare)
+          const poll = setInterval(() => {
+            if (typeof window.onAuthChange === 'function') {
+              clearInterval(poll);
+              startAuthListener();
+            }
+          }, 100);
+          setTimeout(() => clearInterval(poll), 5000);
+        }
+      }
+      
+      startAuthListener();
+    });
+  </script>
+</body>
+</html>

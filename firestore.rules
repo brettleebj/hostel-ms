@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function getOwnProfile() {
+      return signedIn() && request.auth.uid == resource.id;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        (
+          request.auth.token.role == 'admin' ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+        );
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      // 👈 FIXED: Allow new users to read own profile during creation
+      allow read: if signedIn() && (request.auth.uid == userId || getOwnProfile() || isAdmin());
+      
+      // Allow self-creation of basic profile (initial login)
+      allow create: if request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'rollNo', 'rollNumber', 'role', 'program', 'createdAt']) &&
+        request.resource.data.role in ['student'];
+      
+      // Allow self-updates (no role changes), admin full control
+      allow update: if isAdmin() ||
+        (request.auth.uid == userId &&
+         request.resource.data.role == resource.data.role &&
+         request.resource.data.keys().hasAll(resource.data.keys()) &&
+         !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+      
+      allow delete: if isAdmin();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId) &&
+        request.resource.data.status == 'present' &&
+        request.resource.data.userId == request.auth.uid &&
+        attendanceId == request.auth.uid + '_' + request.resource.data.date;
+      allow update, delete: if isAdmin();
+    }
+
+    match /complaints/{complaintId} {
+      allow create: if isOwner(request.resource.data.userId);
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    match /outpasses/{outpassId} {
+      allow create: if isOwner(request.resource.data.userId);
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || isOwner(resource.data.userId);
+    }
+
+    match /login_activity/{logId} {
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
